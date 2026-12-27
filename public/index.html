@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1116" />
+    <meta name="description" content="MongoDB CRUD Studio — Full-stack Express & Mongoose REST API with an interactive document manager, query preview, and JSON viewer." />
+    <title>MongoDB CRUD Studio — Express &amp; Mongoose Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__icon" aria-hidden="true">DB</div>
+          <div>
+            <div class="brand__kicker">
+              <span>MONGODB · MONGOOSE · EXPRESS</span>
+              <span id="mode-badge" class="mode-badge">Checking API…</span>
+            </div>
+            <h1>MongoDB <span>CRUD Studio</span></h1>
+            <p>Create, search, filter, update, and delete user documents with live Mongoose query previews.</p>
+          </div>
+        </div>
+
+        <div class="topbar__actions">
+          <button id="export-btn" type="button" class="btn btn--ghost">Export JSON</button>
+          <button id="reset-btn" type="button" class="btn btn--ghost">Reset Seed</button>
+          <button id="new-user-btn" type="button" class="btn btn--primary">+ Insert Document</button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Collection statistics">
+        <div class="stat">
+          <span>Documents</span>
+          <strong id="stat-total">0</strong>
+        </div>
+        <div class="stat">
+          <span>Active Users</span>
+          <strong id="stat-active">0</strong>
+        </div>
+        <div class="stat">
+          <span>Avg. Age</span>
+          <strong id="stat-age">0</strong>
+        </div>
+        <div class="stat">
+          <span>Collection</span>
+          <strong class="mono stat-mono">users</strong>
+        </div>
+      </section>
+
+      <section class="query-bar" aria-label="Last executed Mongoose query">
+        <span class="query-label">LAST QUERY</span>
+        <code id="last-query">await User.find({}).sort({ createdAt: -1 });</code>
+      </section>
+
+      <section class="toolbar" aria-label="Filter documents">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search name, email, or city…"
+          aria-label="Search documents"
+        />
+        <select id="role-filter" aria-label="Filter by role">
+          <option value="All">All Roles</option>
+          <option value="Frontend">Frontend</option>
+          <option value="Backend">Backend</option>
+          <option value="Full Stack">Full Stack</option>
+          <option value="Designer">Designer</option>
+          <option value="QA">QA</option>
+          <option value="DevOps">DevOps</option>
+        </select>
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="All">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+        <select id="sort-select" aria-label="Sort documents">
+          <option value="newest">Newest First</option>
+          <option value="name">Name (A–Z)</option>
+          <option value="age-asc">Age (Low–High)</option>
+          <option value="age-desc">Age (High–Low)</option>
+        </select>
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button id="view-table-btn" type="button" class="toggle-btn is-active">Table</button>
+          <button id="view-json-btn" type="button" class="toggle-btn">JSON</button>
+        </div>
+      </section>
+
+      <main class="panel">
+        <div id="table-view" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>_id</th>
+                <th>User</th>
+                <th>Age</th>
+                <th>Role</th>
+                <th>City</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" hidden>
+            <p>No matching documents found in <code>users</code>.</p>
+          </div>
+        </div>
+
+        <pre id="json-view" class="json-view" hidden><code id="json-code">[]</code></pre>
+      </main>
+
+      <footer class="footer">
+        <p>
+          REST API: <code>GET/POST /api/users</code> · <code>PUT/DELETE /api/users/:id</code>
+        </p>
+        <p>
+          Built by <a href="https://professional-portfolio-one-mauve.vercel.app" target="_blank" rel="noreferrer">Rohit Kumar</a>
+          · <a href="https://github.com/rht-kr/MongoDB-CRUD-Application" target="_blank" rel="noreferrer">Source on GitHub</a>
+        </p>
+      </footer>
+    </div>
+
+    <div id="user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="modal-kicker" id="modal-kicker">INSERT DOCUMENT</span>
+            <h2 id="modal-title">Add New User</h2>
+          </div>
+          <button id="modal-close" type="button" class="icon-close" aria-label="Close">×</button>
+        </div>
+
+        <form id="user-form" class="form">
+          <input id="field-id" type="hidden" />
+          <label>
+            Full Name *
+            <input id="field-name" type="text" required minlength="2" maxlength="80" placeholder="e.g. Tony Stark" />
+          </label>
+          <label>
+            Email *
+            <input id="field-email" type="email" required placeholder="e.g. tony@stark.dev" />
+          </label>
+          <div class="form-row">
+            <label>
+              Age *
+              <input id="field-age" type="number" required min="13" max="120" placeholder="28" />
+            </label>
+            <label>
+              Role
+              <select id="field-role">
+                <option value="Full Stack">Full Stack</option>
+                <option value="Frontend">Frontend</option>
+                <option value="Backend">Backend</option>
+                <option value="Designer">Designer</option>
+                <option value="QA">QA</option>
+                <option value="DevOps">DevOps</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              City
+              <input id="field-city" type="text" placeholder="Bangalore" />
+            </label>
+            <label>
+              Status
+              <select id="field-status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </label>
+          </div>
+          <p id="form-error" class="form-error" hidden></p>
+          <div class="form-actions">
+            <button id="modal-cancel" type="button" class="btn btn--ghost">Cancel</button>
+            <button id="modal-submit" type="submit" class="btn btn--primary">Save Document</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

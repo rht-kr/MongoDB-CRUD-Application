@@ -1,15 +1,27 @@
 {
-  "name": "mongoose-project",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "mongodb-crud-application",
+  "version": "2.0.0",
+  "description": "Full-stack MongoDB & Mongoose CRUD REST API with an interactive Atlas-inspired CRUD Studio dashboard.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed.js",
+    "check": "node --check server.js && node --check seed.js && node --check models/User.js && node --check routes/userRoutes.js && node --check public/app.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "mongodb",
+    "mongoose",
+    "express",
+    "crud",
+    "rest-api"
+  ],
+  "author": "Rohit Kumar",
   "license": "ISC",
   "dependencies": {
-    "mongoose": "^4.13.21"
-  },
-  "description": ""
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.10.1"
+  }
 }
